@@ -8,6 +8,10 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: [version-update:semver-major]
+      # A PGlite minor release can move to a new PostgreSQL major version (0.6 is PostgreSQL 19), whose data files
+      # the previous version cannot read: local .data/pglite folders would stop opening. Upgrade it by hand.
+      - dependency-name: "@electric-sql/pglite"
+        update-types: [version-update:semver-minor]
     groups:
       minor-and-patch:
         update-types: [minor, patch]
