@@ -118,6 +118,27 @@ drizzle/                migrations SQL
 
 ## Déployer
 
+### Avec Docker Compose (recommandé pour l'auto-hébergement)
+
+L'image construit l'appli puis la lance avec `next start` sous Node.js 24, avec l'utilisateur non privilégié `node`.
+Compose ajoute PostgreSQL 17, applique les migrations avant le démarrage et garde la base dans un volume nommé. Il suffit
+de Docker Engine avec le plugin Compose ; Node.js n'est pas nécessaire sur la machine.
+
+1. Copie `.env.example` en `.env`, puis génère trois secrets différents avec `openssl rand -hex 32` pour
+   `POSTGRES_PASSWORD`, `BETTER_AUTH_SECRET` et `CRON_SECRET`. Mets dans `BETTER_AUTH_URL` l'adresse publique
+   (`http://localhost:3001` en local), ajoute `GITHUB_TOKEN`, et laisse `DATABASE_URL` vide : Compose le construit.
+2. Lance `docker compose up --build -d`, attends `Migrations applied.` dans `docker compose logs app`, puis ouvre
+   <http://localhost:3001>. PostgreSQL n'est joignable que par l'appli, pas depuis la machine hôte.
+3. La collecte tourne toute seule (toutes les 5 minutes, étoiles relues chaque minute). Une seule instance de l'appli :
+   chaque réplique lancerait son propre planificateur.
+4. `docker compose down` garde la base ; `docker compose down -v` l'efface. Avant une mise à jour, fais une sauvegarde
+   avec `pg_dump`.
+
+Les commandes détaillées (mise à jour, sauvegarde, restauration, HTTPS derrière Caddy) sont dans la section « Deploy » du
+[README anglais](README.md#deploy).
+
+### Sans Docker
+
 1. Postgres (Neon, Supabase) → `DATABASE_URL`, puis `npm run db:migrate`.
 2. Variables : `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `CRON_SECRET`, `GITHUB_TOKEN`, et selon les besoins Google,
    Resend, Anthropic.

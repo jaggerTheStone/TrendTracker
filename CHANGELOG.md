@@ -10,6 +10,14 @@ All notable changes to this project are documented here. The format follows
 - Bluesky as a buzz source: public posts that link to a GitHub repository, skipping posts with no likes or reposts
   and keeping one post per author and repository ([#11](https://github.com/jaggerTheStone/TrendTracker/pull/11), thanks
   @shubhambaghel34).
+- Docker image and Docker Compose stack with PostgreSQL 17: non-root runtime, migrations before startup, database
+  kept in a volume, backup and restore notes ([#14](https://github.com/jaggerTheStone/TrendTracker/pull/14), thanks
+  @glaucusec).
+
+### Fixed
+
+- `npm run db:migrate` and `npm run ingest` failed to load `@next/env` under Node.js 24
+  ([#14](https://github.com/jaggerTheStone/TrendTracker/pull/14)).
 
 ## [0.1.0] - 2026-11-07
 
